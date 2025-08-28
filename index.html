@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis del Lenguaje de Señales de Aeropuerto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #0ea5e9;
+            --accent: #f97316;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+            --gradient-3: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(to bottom, #ffffff, #f0f9ff);
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--gradient-2);
+            color: white;
+            padding: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff20" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,133.3C960,128,1056,96,1152,90.7C1248,85,1344,107,1392,117.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .nav-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            list-style: none;
+            padding: 1rem 0;
+            gap: 1rem;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            background: var(--light);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: var(--dark);
+            border: 2px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--gradient-2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-item.active {
+            background: var(--gradient-2);
+            color: white;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 3rem 0;
+        }
+
+        .section {
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-2);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 1rem;
+            color: var(--primary);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .info-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        /* Signal Examples */
+        .signal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .signal-item {
+            background: white;
+            border: 2px solid var(--light);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .signal-item:hover {
+            border-color: var(--secondary);
+            background: linear-gradient(to right bottom, #ffffff, #f0f9ff);
+            transform: scale(1.05);
+        }
+
+        .signal-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .signal-desc {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 0.75rem;
+            line-height: 1.8;
+        }
+
+        li::before {
+            content: '✈';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            background: var(--gradient-2);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .nav-list {
+                padding: 0.75rem 0;
+            }
+
+            .section-card {
+                padding: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Special Effects */
+        .glow {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>✈️ Análisis del Lenguaje de Señales de Aeropuerto</h1>
+                <p class="subtitle">Comunicación Visual en la Aviación: Un Sistema Lingüístico Especializado</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <ul class="nav-list">
+            <li class="nav-item active" data-section="elementos">Elementos</li>
+            <li class="nav-item" data-section="sintaxis">Sintaxis</li>
+            <li class="nav-item" data-section="semantica">Semántica</li>
+            <li class="nav-item" data-section="desambiguacion">Desambiguación</li>
+            <li class="nav-item" data-section="generacion">Generación</li>
+            <li class="nav-item" data-section="caracteristicas">Características</li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Elementos del Lenguaje -->
+            <section class="section" id="elementos">
+                <div class="section-card">
+                    <h2>1. Elementos del Lenguaje</h2>
+
+                    <h3>Unidades Básicas</h3>
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🙋 Posiciones Corporales</h4>
+                            <p>Posturas específicas que comunican estados o acciones</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>💪 Movimientos de Brazos</h4>
+                            <p>Gestos dinámicos para guiar aeronaves</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🧭 Orientación Corporal</h4>
+                            <p>Dirección del cuerpo indica rutas y posiciones</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🚩 Herramientas</h4>
+                            <p>Bastones, conos y banderas como extensiones comunicativas</p>
+                        </div>
+                    </div>
+
+                    <h3>Vocabulario Identificado</h3>
+                    <div class="signal-grid">
+                        <div class="signal-item">
+                            <span class="signal-icon">🛑</span>
+                            <span class="signal-desc">Brazos extendidos = "Detener"</span>
+                        </div>
+                        <div class="signal-item">
+                            <span class="signal-icon">🙌</span>
+                            <span class="signal-desc">Brazos levantados = "Alto/Parar"</span>
+                        </div>
+                        <div class="signal-item">
+                            <span class="signal-icon">👉</span>
+                            <span class="signal-desc">Brazo señalando = "Moverse hacia..."</span>
+                        </div>
+                        <div class="signal-item">
+                            <span class="signal-icon">❌</span>
+                            <span class="signal-desc">Bastones cruzados = "Prohibido"</span>
+                        </div>
+                        <div class="signal-item">
+                            <span class="signal-icon">🔄</span>
+                            <span class="signal-desc">Mov. circulares = "Continuar"</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sintaxis -->
+            <section class="section" id="sintaxis">
+                <div class="section-card">
+                    <h2>2. Sintaxis</h2>
+
+                    <h3>Reglas de Combinación</h3>
+                    <ul>
+                        <li><strong>Secuencialidad:</strong> Las señales deben realizarse en orden específico</li>
+                        <li><strong>Duración:</strong> Cada señal debe mantenerse el tiempo suficiente para ser
+                            reconocida</li>
+                        <li><strong>Visibilidad:</strong> El señalero debe estar en línea de vista directa con el piloto
+                        </li>
+                        <li><strong>Posición:</strong> El señalero debe ubicarse en posición específica relativa a la
+                            aeronave</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <h3>Estructura Gramatical</h3>
+                        <p><span class="badge">Señal de atención</span> → <span class="badge">Señal principal</span> →
+                            <span class="badge">Señal de confirmación</span></p>
+                        <p style="margin-top: 1rem;">⚠️ Las señales no pueden combinarse simultáneamente (una señal a la
+                            vez)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Semántica -->
+            <section class="section" id="semantica">
+                <div class="section-card">
+                    <h2>3. Semántica</h2>
+
+                    <h3>Significados Específicos</h3>
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🚫 ALTO ABSOLUTO</h4>
+                            <p>Brazos en cruz elevados - detener todas las operaciones inmediatamente</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>↪️ GIRAR</h4>
+                            <p>Brazo derecho extendido, izquierdo señalando la dirección</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🌊 REDUCIR VELOCIDAD</h4>
+                            <p>Movimientos ondulatorios lentos</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⚙️ MOTORES</h4>
+                            <p>Palmadas repetidas en el muslo - encender/apagar</p>
+                        </div>
+                    </div>
+
+                    <h3>Campos Semánticos</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;">
+                        <span class="badge">Movimiento</span>
+                        <span class="badge">Velocidad</span>
+                        <span class="badge">Posición</span>
+                        <span class="badge">Estado</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Desambiguación -->
+            <section class="section" id="desambiguacion">
+                <div class="section-card">
+                    <h2>4. Desambiguación</h2>
+
+                    <h3>Fuentes de Ambigüedad y Resolución</h3>
+                    <ul>
+                        <li><strong>Contexto espacial:</strong> La misma señal puede significar cosas diferentes según
+                            la fase de operación</li>
+                        <li><strong>Distancia:</strong> Las señales se adaptan según la distancia (movimientos más
+                            amplios para aeronaves lejanas)</li>
+                        <li><strong>Tipo de aeronave:</strong> Señales específicas para diferentes tamaños de avión</li>
+                        <li><strong>Condiciones meteorológicas:</strong> Adaptación de señales en condiciones de poca
+                            visibilidad</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <h3>Mecanismos de Desambiguación</h3>
+                        <ul>
+                            <li>Contacto visual directo piloto-señalero</li>
+                            <li>Confirmación mediante luces de aeronave</li>
+                            <li>Protocolos de seguridad redundantes</li>
+                            <li>Comunicación radio como respaldo</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generación de Comunicación -->
+            <section class="section" id="generacion">
+                <div class="section-card">
+                    <h2>5. Generación de Comunicación</h2>
+
+                    <h3>Proceso de Comunicación</h3>
+                    <div class="cards-grid">
+                        <div class="info-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c15 100%);">
+                            <h4>1️⃣ Planificación</h4>
+                            <p>El señalero evalúa la situación y determina la secuencia de señales necesarias</p>
+                        </div>
+                        <div class="info-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe15 100%);">
+                            <h4>2️⃣ Ejecución</h4>
+                            <p>Realización de las señales siguiendo protocolos estandarizados</p>
+                        </div>
+                        <div class="info-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d715 100%);">
+                            <h4>3️⃣ Monitoreo</h4>
+                            <p>Observación de la respuesta de la aeronave</p>
+                        </div>
+                        <div class="info-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee14015 100%);">
+                            <h4>4️⃣ Ajuste</h4>
+                            <p>Modificación de señales según la respuesta observada</p>
+                        </div>
+                    </div>
+
+                    <h3>Características del Proceso Generativo</h3>
+                    <ul>
+                        <li><strong>Intencionalidad:</strong> Cada señal tiene un propósito específico</li>
+                        <li><strong>Adaptabilidad:</strong> Las señales se ajustan a condiciones específicas</li>
+                        <li><strong>Redundancia:</strong> Repetición de señales críticas para seguridad</li>
+                        <li><strong>Retroalimentación:</strong> Respuesta visual del piloto confirma recepción</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Características Especiales -->
+            <section class="section" id="caracteristicas">
+                <div class="section-card">
+                    <h2>6. Características Especiales</h2>
+
+                    <div class="cards-grid">
+                        <div class="info-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                            <h4>✅ Ventajas</h4>
+                            <ul style="font-size: 0.95rem;">
+                                <li>Comunicación efectiva sin audio</li>
+                                <li>Funciona en entornos ruidosos</li>
+                                <li>Estándares internacionales</li>
+                                <li>Comunicación a distancia</li>
+                            </ul>
+                        </div>
+                        <div class="info-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                            <h4>⚠️ Limitaciones</h4>
+                            <ul style="font-size: 0.95rem;">
+                                <li>Depende de visibilidad</li>
+                                <li>Vocabulario limitado</li>
+                                <li>Requiere entrenamiento</li>
+                                <li>Vulnerable a malinterpretaciones</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box" style="margin-top: 2rem;">
+                        <h3>Diferencias con el Lenguaje Verbal</h3>
+                        <ul>
+                            <li>No tiene estructura recursiva</li>
+                            <li>Carece de tiempo verbal explícito</li>
+                            <li>No permite narrativas complejas</li>
+                            <li>Se centra exclusivamente en comandos operativos inmediatos</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Análisis del Lenguaje de Señales de Aeropuerto</p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">Equipo:</p>
+            <ul>
+                <li>✈️Hugo Ubaldo Hernández Murillo✈️</li>
+                                <li>✈️Marisol Enriquez Barrera✈️</li>
+
+                <li>✈️Jesús Alejandro Rodríguez Nava✈️</li>
+
+                <li>✈️Lenin Eduardo Rodríguez Quiroz✈️</li>
+
+
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll and navigation
+        document.addEventListener('DOMContentLoaded', function () {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+
+            // Navigation click handler
+            navItems.forEach(item => {
+                item.addEventListener('click', function () {
+                    const targetId = this.dataset.section;
+                    const targetSection = document.getElementById(targetId);
+
+                    // Update active state
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Smooth scroll to section
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // Intersection Observer for scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationDelay = '0.2s';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+
+                        // Update active nav based on scroll
+                        const sectionId = entry.target.id;
+                        navItems.forEach(nav => {
+                            if (nav.dataset.section === sectionId) {
+                                navItems.forEach(n => n.classList.remove('active'));
+                                nav.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.info-card, .signal-item');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function () {
+                    this.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                });
+            });
+
+            // Parallax effect on header
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const header = document.querySelector('.header');
+                if (header) {
+                    header.style.transform = `translateY(${scrolled * 0.5}px)`;
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
